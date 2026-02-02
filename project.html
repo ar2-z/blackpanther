@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Did You Hear That? ☕ Credit System</title>
+
+<style>
+  :root{
+    --bg: #05020d;
+    --card: rgba(255,255,255,0.06);
+    --text: rgba(255,255,255,0.92);
+    --muted: rgba(255,255,255,0.6);
+    --neon1: #ff3ecb;
+    --neon2: #00e0ff;
+    --neon3: #8dff00;
+    --neon4: #ffcc00;
+    --radius: 18px;
+    --font: "Inter", system-ui, sans-serif;
+    --font2: "Poppins", system-ui, sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    font-family: var(--font);
+    background:
+      radial-gradient(1200px 800px at 15% 0%, rgba(255,62,203,0.25), transparent 60%),
+      radial-gradient(1200px 800px at 90% 10%, rgba(0,224,255,0.18), transparent 60%),
+      radial-gradient(1200px 800px at 60% 100%, rgba(141,255,0,0.18), transparent 60%),
+      linear-gradient(135deg, #05020d, #04040c);
+    color: var(--text);
+    overflow:hidden;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:-50px;
+    background:
+      radial-gradient(1200px 800px at var(--x, 50%) var(--y, 0%), rgba(255,62,203,0.25), transparent 60%),
+      radial-gradient(1200px 800px at calc(var(--x, 90%) + 10%) calc(var(--y, 10%) + 5%), rgba(0,224,255,0.18), transparent 60%),
+      radial-gradient(1200px 800px at calc(var(--x, 60%) + 10%) calc(var(--y, 80%) + 5%), rgba(141,255,0,0.18), transparent 60%);
+    z-index:-1;
+    transition: background 0.1s ease;
+  }
+
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+      linear-gradient(120deg, rgba(255,62,203,0.15), transparent 40%),
+      linear-gradient(240deg, rgba(0,224,255,0.12), transparent 40%),
+      linear-gradient(0deg, rgba(141,255,0,0.1), transparent 50%);
+    pointer-events:none;
+    mix-blend-mode: screen;
+    opacity: 0.9;
+    z-index:-1;
+  }
+
+  body.fire-glow::after{
+    content:"🔥";
+    position:fixed;
+    font-size: 220px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    animation: fireGlow 1s ease-in-out;
+    pointer-events:none;
+    z-index:-1;
+    filter: drop-shadow(0 0 20px #ff4d4d) drop-shadow(0 0 40px #ff8c1a);
+  }
+
+  @keyframes fireGlow{
+    0% { opacity:0; transform: translate(-50%, -50%) scale(0.6); }
+    50% { opacity:0.7; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity:0; transform: translate(-50%, -50%) scale(1.4); }
+  }
+
+  button{
+    width:100%;
+    padding: 15px;
+    border-radius: 12px;
+    border:none;
+    cursor:pointer;
+    font-weight: 700;
+    letter-spacing: .2px;
+    position:relative;
+    overflow:hidden;
+    transition: transform .2s ease, filter .2s ease;
+  }
+
+  button::after{
+    content:"";
+    position:absolute;
+    width: 120px;
+    height: 120px;
+    background: rgba(255,255,255,0.35);
+    display:block;
+    border-radius: 50%;
+    transform: scale(0);
+    opacity: 0;
+    pointer-events:none;
+    transition: transform .6s ease, opacity .6s ease;
+  }
+
+  button:active::after{
+    transform: scale(1);
+    opacity: 1;
+    transition: 0s;
+  }
+
+  .primary{
+    background: linear-gradient(135deg, var(--neon1), var(--neon2));
+    color:#fff;
+    box-shadow: 0 12px 30px rgba(255,62,203,0.35);
+  }
+
+  .primary:hover{
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+  }
+
+  .secondary{
+    background: rgba(255,255,255,0.08);
+    color:#fff;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  }
+
+  .secondary:hover{
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+  }
+
+  .feedItem button{
+    width:auto;
+    padding: 10px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+
+  .likeBtn{
+    background: rgba(255, 80, 80, 0.15);
+    border: 1px solid rgba(255,80,80,0.35);
+  }
+
+  .dislikeBtn{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+
+  .likeBtn:hover, .dislikeBtn:hover{
+    transform: translateY(-1px);
+  }
+
+  .likeBtn:active, .dislikeBtn:active{
+    transform: scale(0.98);
+  }
+
+  .nav button{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color:#fff;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  }
+
+  .nav button:hover{
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+  }
+
+  #notifBtn{
+    width:auto;
+    padding: 10px 14px;
+    border-radius: 999px;
+  }
+
+  .container{
+    width: 920px;
+    height: 100vh;
+    margin:0 auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+
+  .left{
+    width: 48%;
+    padding: 40px;
+  }
+
+  .left h1{
+    font-size: 60px;
+    color: #fff;
+    margin: 0;
+    text-shadow: 0 0 20px rgba(255,62,203,0.8);
+    font-family: var(--font2);
+  }
+
+  .left p{
+    font-size: 24px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-family: var(--font2);
+  }
+
+  .left .vibe{
+    margin-top: 20px;
+    display:flex;
+    gap: 12px;
+    flex-wrap:wrap;
+  }
+
+  .vibe span{
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color:#fff;
+    font-weight:700;
+    animation: floaty 4s ease-in-out infinite;
+    font-family: var(--font2);
+  }
+
+  @keyframes floaty{
+    0%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+    100%{ transform: translateY(0); }
+  }
+
+  .right{
+    width: 48%;
+    background: rgba(255,255,255,0.06);
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.6);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .right input, .right select{
+    width:100%;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.25);
+    color:#fff;
+    font-size: 16px;
+  }
+
+  .success{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background: rgba(0,0,0,0.75);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .4s ease;
+  }
+
+  .success.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .success h2{
+    margin:0;
+    font-size: 28px;
+    color: #fff;
+  }
+
+  .success p{
+    margin-top: 10px;
+    color: var(--muted);
+  }
+
+  .loading{
+    margin-top: 20px;
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255,255,255,0.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin{
+    to { transform: rotate(360deg); }
+  }
+
+  .app{
+    display:block;
+    max-width: 920px;
+    margin:auto;
+    padding: 20px;
+    height:100vh;
+    overflow-y:auto;
+  }
+
+  .card{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.6);
+    transition: transform .3s ease, opacity .3s ease;
+  }
+
+  textarea{
+    width:100%;
+    padding:12px;
+    border-radius: 14px;
+    border:1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.25);
+    color: var(--text);
+    margin-bottom: 10px;
+    resize:none;
+    height:70px;
+  }
+
+  .nav{ display:flex; gap:8px; margin-bottom: 10px; }
+  .nav button{ flex:1; padding:10px; border-radius: 999px; }
+
+  .hidden{ display:none; }
+
+  .feedItem{
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.12);
+    margin-bottom: 10px;
+    animation: fadeIn .3s ease;
+  }
+
+  @keyframes fadeIn{
+    from { opacity:0; transform: translateY(10px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .wallet{
+    text-align:center;
+    font-weight:800;
+    margin-top: 8px;
+  }
+
+  .notif-item{
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+
+  .store-item{
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+
+  .leader-item{
+    display:flex;
+    justify-content:space-between;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.12);
+    margin-bottom: 10px;
+    align-items:center;
+  }
+
+  .badge{
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .hot { background: #ff4d4d; }
+  .spice { background: #ff8c1a; }
+  .sweet { background: #ffcc66; }
+
+  .pulse {
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  .toggleGlow{
+    animation: toggleGlow 0.6s ease;
+  }
+  @keyframes toggleGlow{
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.03); filter: brightness(1.2); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  .gifColumn{
+    margin-top: 14px;
+    display:flex;
+    gap: 10px;
+    overflow-x:auto;
+    padding-bottom: 8px;
+  }
+
+  .gifCard{
+    width: 90px;
+    height: 90px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.25);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
+    cursor:pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+
+  .gifCard:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(255, 62, 203, 0.2);
+  }
+
+  .gifCard img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .avatarRow{
+    display:flex;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .avatar{
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    overflow:hidden;
+    cursor:pointer;
+    transition: transform .2s ease;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 22px;
+  }
+
+  .avatar:hover{
+    transform: scale(1.08);
+  }
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="container" id="loginPage">
+  <div class="left">
+    <h1>Did You Hear That?</h1>
+    <p>where tea becomes credits ☕✨</p>
+    <div class="vibe">
+      <span>✨ Neon vibes</span>
+      <span>🎉 Fun feed</span>
+      <span>🔥 Trending gossip</span>
+      <span>🏆 Leaderboard</span>
+    </div>
+  </div>
+
+  <div class="right">
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginBtn">Log In</button>
+
+    <div class="success" id="successPanel">
+      <h2>Login Successful!</h2>
+      <p>Loading your dashboard...</p>
+      <div class="loading"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app hidden" id="appPage">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+      <div class="wallet" style="flex:1; min-width:250px;">💳 Credit Score: <span id="scoreText">0</span></div>
+      <div class="wallet" style="flex:1; min-width:250px;">🔥 Streak: <span id="streakText">0</span> days</div>
+      <div class="wallet" style="flex:1; min-width:250px;">🏅 Weekly Glory: <span id="gloryText">Not yet</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <b>Notifications</b>
+      <button class="secondary" id="notifBtn">
+        🔔 <span id="notifCount">0</span>
+      </button>
+    </div>
+    <div id="notifPanel" class="hidden" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="nav">
+    <button class="secondary navBtn" onclick="togglePage('home')">🏠 Home</button>
+    <button class="secondary navBtn" onclick="togglePage('store')">🛍️ Store</button>
+    <button class="secondary navBtn" onclick="togglePage('library')">📚 Library</button>
+    <button class="secondary navBtn" onclick="togglePage('history')">📦 History</button>
+    <button class="secondary navBtn" onclick="togglePage('leaderboard')">🏆 Leaderboard</button>
+  </div>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="card">
+      <textarea id="gossipText" placeholder="drop the tea 👀"></textarea>
+
+      <div class="gifColumn">
+        <div class="gifCard" onclick="addGif('😂')"><img src="https://media.giphy.com/media/3o6Zt6ML6BklcajjsA/giphy.gif"></div>
+        <div class="gifCard" onclick="addGif('🔥')"><img src="https://media.giphy.com/media/3o7aD4r6A0i7e3sGz6/giphy.gif"></div>
+        <div class="gifCard" onclick="addGif('😱')"><img src="https://media.giphy.com/media/l0MYB8Ory7Hqefo9a/giphy.gif"></div>
+        <div class="gifCard" onclick="addGif('😎')"><img src="https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif"></div>
+        <div class="gifCard" onclick="addGif('💅')"><img src="https://media.giphy.com/media/3o6Zt6ML6BklcajjsA/giphy.gif"></div>
+        <div class="gifCard" onclick="addGif('✨')"><img src="https://media.giphy.com/media/3o7aD4r6A0i7e3sGz6/giphy.gif"></div>
+      </div>
+
+      <div class="avatarRow">
+        <div class="avatar" onclick="addAvatar('🦄')">🦄</div>
+        <div class="avatar" onclick="addAvatar('👾')">👾</div>
+        <div class="avatar" onclick="addAvatar('🤖')">🤖</div>
+        <div class="avatar" onclick="addAvatar('🧠')">🧠</div>
+        <div class="avatar" onclick="addAvatar('💫')">💫</div>
+        <div class="avatar" onclick="addAvatar('🍵')">🍵</div>
+      </div>
+
+      <button class="primary" onclick="postGossip()">post gossip 🚀</button>
+    </div>
+    <div id="feed"></div>
+  </div>
+
+  <!-- STORE -->
+  <div id="store" class="hidden">
+    <div class="card">
+      <h2>🛍️ Store</h2>
+      <div style="margin-bottom:12px;">
+        <button class="secondary" onclick="depositToWallet()">Deposit Credits → Wallet</button>
+      </div>
+      <div id="storeItems"></div>
+    </div>
+  </div>
+
+  <!-- LIBRARY -->
+  <div id="library" class="hidden">
+    <div class="card">
+      <h2>📚 Library Bonus</h2>
+      <p>Borrow books & return early to earn bonus credit</p>
+      <button class="secondary" onclick="borrowBook()">Borrow Book (+20)</button>
+      <button class="secondary" onclick="returnBook(true)">Return Early (+30)</button>
+      <button class="secondary" onclick="returnBook(false)">Return Late (-10)</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="history" class="hidden">
+    <div class="card">
+      <h2>📦 Redemption History</h2>
+      <div id="redeemHistory"></div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="leaderboard" class="hidden">
+    <div class="card">
+      <h2>🏆 Leaderboard</h2>
+      <div id="leaderList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "DYHT_DATA";
+
+  function loadData(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) {
+      const defaultData = {
+        users: {},
+        gossips: [],
+        rewards: [
+          {id:"r1", name:"Freebies", cost: 50},
+          {id:"r2", name:"Cafeteria Credits", cost: 30},
+          {id:"r3", name:"Store Redeems", cost: 100}
+        ],
+        redeems: [],
+        notifications: []
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+      return defaultData;
+    }
+    return JSON.parse(raw);
+  }
+
+  function saveData(data){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function now(){
+    return Date.now();
+  }
+
+  function formatDate(ts){
+    const d = new Date(ts);
+    return d.toLocaleString();
+  }
+
+  let data = loadData();
+  let currentUser = null;
+
+  function createUser(username){
+    const id = username.toLowerCase();
+    if(!data.users[id]){
+      data.users[id] = {
+        username,
+        creditScore: 0,
+        walletBalance: 0,
+        streak: 0,
+        lastLogin: 0,
+        gloryEarned: false
+      };
+      saveData(data);
+    }
+    return data.users[id];
+  }
+
+  function setCurrentUser(username){
+    currentUser = createUser(username);
+    updateUI();
+  }
+
+  function updateUI(){
+    const u = currentUser;
+    document.getElementById("scoreText").innerText = u.creditScore;
+    document.getElementById("streakText").innerText = u.streak;
+    document.getElementById("gloryText").innerText = u.gloryEarned ? "Earned" : "Not yet";
+
+    loadFeed();
+    loadStore();
+    loadHistory();
+    loadLeaderboard();
+    loadNotifications();
+  }
+
+  const loginBtn = document.getElementById("loginBtn");
+  const successPanel = document.getElementById("successPanel");
+  const loginPage = document.getElementById("loginPage");
+  const appPage = document.getElementById("appPage");
+
+  loginBtn.addEventListener("click", () => {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (!username || !password) {
+      alert("Please enter username and password.");
+      return;
+    }
+
+    successPanel.classList.add("show");
+
+    setTimeout(() => {
+      setCurrentUser(username);
+      loginPage.style.display = "none";
+      appPage.style.display = "block";
+      appPage.classList.remove("hidden");
+      successPanel.classList.remove("show");
+
+      checkDailyStreak();
+    }, 1800);
+  });
+
+  document.addEventListener("mousemove", (e)=>{
+    const x = (e.clientX / window.innerWidth) * 100;
+    const y = (e.clientY / window.innerHeight) * 100;
+    document.body.style.setProperty("--x", x + "%");
+    document.body.style.setProperty("--y", y + "%");
+  });
+
+  function togglePage(page){
+    const pages = ["home", "store", "library", "history", "leaderboard"];
+    pages.forEach(p => document.getElementById(p).classList.add("hidden"));
+    document.getElementById(page).classList.remove("hidden");
+  }
+
+  function addNotification(title, message){
+    data.notifications.unshift({title, message, time: now(), read:false});
+    saveData(data);
+    loadNotifications();
+  }
+
+  function loadNotifications(){
+    const notifPanel = document.getElementById("notifPanel");
+    notifPanel.innerHTML = "";
+    let count = 0;
+
+    data.notifications.forEach((n, idx)=>{
+      if(!n.read) count++;
+      notifPanel.innerHTML += `
+        <div class="notif-item">
+          <b>${n.title}</b>
+          <p style="margin:4px 0 0">${n.message}</p>
+          <small>${formatDate(n.time)}</small>
+          <button class="secondary" style="margin-top:8px;" onclick="markNotif(${idx})">Mark read</button>
+        </div>
+      `;
+    });
+
+    document.getElementById("notifCount").innerText = count;
+  }
+
+  function markNotif(idx){
+    data.notifications[idx].read = true;
+    saveData(data);
+    loadNotifications();
+  }
+
+  document.getElementById("notifBtn").addEventListener("click", () => {
+    document.getElementById("notifPanel").classList.toggle("hidden");
+  });
+
+  function checkDailyStreak(){
+    const u = currentUser;
+    const last = u.lastLogin;
+    const today = new Date();
+    const lastDate = new Date(last);
+
+    const sameDay = last && lastDate.toDateString() === today.toDateString();
+    if(sameDay) return;
+
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate()-1);
+    const isYesterday = last && lastDate.toDateString() === yesterday.toDateString();
+
+    if(isYesterday) u.streak++;
+    else u.streak = 1;
+
+    u.creditScore += 5 + (u.streak-1);
+    u.lastLogin = now();
+
+    if(u.streak >= 7 && !u.gloryEarned){
+      u.creditScore += 200;
+      u.gloryEarned = true;
+      addNotification("🏅 Weekly Glory!", "You hit a 7-day streak! +200 credits");
+    }
+
+    saveData(data);
+    updateUI();
+  }
+
+  function addGif(emoji){
+    const text = document.getElementById("gossipText");
+    text.value += " " + emoji;
+    text.focus();
+  }
+
+  function addAvatar(emoji){
+    const text = document.getElementById("gossipText");
+    text.value += " " + emoji;
+    text.focus();
+  }
+
+  function postGossip(){
+    const text = document.getElementById("gossipText").value.trim();
+    if(!text) return;
+
+    const gossip = {
+      id: "g" + now(),
+      author: currentUser.username,
+      text,
+      up:0,
+      down:0,
+      voters:{},
+      pointsEarned:10,
+      time: now()
+    };
+
+    data.gossips.unshift(gossip);
+    currentUser.creditScore += 10;
+    saveData(data);
+    updateUI();
+    addNotification("📣 New Post", "You posted gossip and earned +10 credits!");
+    document.getElementById("gossipText").value="";
+  }
+
+  function loadFeed(){
+    const feed = document.getElementById("feed");
+    feed.innerHTML = "";
+
+    const sorted = [...data.gossips].sort((a,b)=> (b.up-b.down) - (a.up-a.down));
+
+    sorted.forEach((g, idx)=>{
+      let tag = "";
+      if(idx===0) tag = `<span class="badge hot pulse">🔥 HOT</span>`;
+      if(idx===1) tag = `<span class="badge spice pulse">🌶️ SPICE</span>`;
+      if(idx===2) tag = `<span class="badge sweet pulse">🍯 SWEET</span>`;
+
+      feed.innerHTML += `
+        <div class="feedItem">
+          <b>${g.author}</b> — ${g.text}
+          <div style="margin-top:10px;">
+            ${tag}
+            <button class="likeBtn" onclick="vote('${g.id}','up', this)">👍 <span>${g.up}</span></button>
+            <button class="dislikeBtn" onclick="vote('${g.id}','down', this)">👎 <span>${g.down}</span></button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function vote(id,type, btn){
+    const g = data.gossips.find(x=>x.id===id);
+    if(!g) return;
+
+    if(g.voters[currentUser.username]) return alert("Already voted");
+
+    g.voters[currentUser.username] = type;
+
+    if(type==="up"){
+      g.up++;
+      g.pointsEarned += 5;
+      currentUser.creditScore += 5;
+
+      document.body.classList.add("fire-glow");
+      setTimeout(()=> document.body.classList.remove("fire-glow"), 1000);
+    } else {
+      g.down++;
+      g.pointsEarned -= 2;
+      currentUser.creditScore -= 2;
+    }
+
+    saveData(data);
+    updateUI();
+  }
+
+  function depositToWallet(){
+    const amount = parseInt(prompt("How many credits to deposit to wallet?"));
+    if(!amount || amount <= 0) return;
+
+    if(currentUser.creditScore < amount){
+      return alert("Not enough credit score");
+    }
+
+    currentUser.creditScore -= amount;
+    currentUser.walletBalance += amount;
+    saveData(data);
+    updateUI();
+    addNotification("Wallet Deposit", `Deposited ${amount} credits to wallet.`);
+  }
+
+  function loadStore(){
+    const storeItems = document.getElementById("storeItems");
+    storeItems.innerHTML = "";
+    data.rewards.forEach(r=>{
+      storeItems.innerHTML += `
+        <div class="store-item">
+          <b>${r.name}</b> — ${r.cost} pts
+          <button class="secondary" onclick="redeem('${r.id}')">Redeem</button>
+        </div>
+      `;
+    });
+  }
+
+  function redeem(id){
+    const reward = data.rewards.find(r=>r.id===id);
+    if(!reward) return;
+
+    if(currentUser.walletBalance < reward.cost){
+      return alert("Not enough wallet balance");
+    }
+
+    currentUser.walletBalance -= reward.cost;
+    data.redeems.unshift({
+      user: currentUser.username,
+      item: reward.name,
+      cost: reward.cost,
+      time: now()
+    });
+
+    saveData(data);
+    updateUI();
+    addNotification("Redeemed!", `You redeemed ${reward.name} for ${reward.cost} points.`);
+  }
+
+  function loadHistory(){
+    const redeemHistory = document.getElementById("redeemHistory");
+    redeemHistory.innerHTML = "";
+    data.redeems.filter(r=>r.user===currentUser.username).forEach(r=>{
+      redeemHistory.innerHTML += `
+        <div class="store-item">
+          <b>${r.item}</b> — ${r.cost} pts
+          <br><small>${formatDate(r.time)}</small>
+        </div>
+      `;
+    });
+  }
+
+  function borrowBook(){
+    currentUser.creditScore += 20;
+    saveData(data);
+    updateUI();
+    addNotification("Library", "+20 credits for borrowing a book");
+  }
+
+  function returnBook(early){
+    currentUser.creditScore += early ? 30 : -10;
+    saveData(data);
+    updateUI();
+    addNotification("Library", early ? "+30 for early return" : "-10 for late return");
+  }
+
+  function loadLeaderboard(){
+    const leaderList = document.getElementById("leaderList");
+    leaderList.innerHTML = "";
+    const users = Object.values(data.users).sort((a,b)=>b.creditScore-a.creditScore);
+
+    users.forEach((u, idx)=>{
+      let badge = "";
+      if(idx===0) badge = `<span class="badge hot pulse">🔥 TOP</span>`;
+      if(idx===1) badge = `<span class="badge spice pulse">🌶️ 2ND</span>`;
+      if(idx===2) badge = `<span class="badge sweet pulse">🍯 3RD</span>`;
+
+      leaderList.innerHTML += `
+        <div class="leader-item">
+          <span>${u.username}</span>
+          <span>${u.creditScore} pts</span>
+          <span>${badge}</span>
+        </div>
+      `;
+    });
+  }
+</script>
+
+</body>
+</html>
